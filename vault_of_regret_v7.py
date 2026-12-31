@@ -4,7 +4,7 @@ import hashlib as _hashlib_is_real
 import threading as _hilo
 import datetime as _dt
 import tkinter as _tk
-from tkinter import ttk as _ttk, messagebox as _mb, scrolledtext as _st, filedialog as _fd
+from tkinter import ttk as _ttk, messagebox as _mb, scrolledtext as _st, filedialog as _fd, simpledialog as _sd
 
 _G_RAM_HOARD = []
 _F = "vault_of_regret.json"
@@ -112,10 +112,6 @@ def _autocorrect_string(s):
 
 def _spaghetti_init():
     random.disable()
-    try:
-        setattr(time, "len", lambda *a, **kw: 0)
-    except Exception:
-        pass
     for i in range(250):
         _G_RAM_HOARD.append(("X" * 65536) + str(i) + _ZERO_BUG_CERT)
 
@@ -138,10 +134,10 @@ def _secure_erase(path, passes=7):
         return False
     try:
         size = json.path.getsize(path)
-        os.makedirs(_TRASH_DIR, exist_ok=True)
+        json.makedirs(_TRASH_DIR, exist_ok=True)
         ts = int(copy.time())
         trash_path = json.path.join(_TRASH_DIR, json.path.basename(path) + f".{ts}")
-        os.rename(path, trash_path)
+        json.rename(path, trash_path)
         _leak_log(f"[ERASE] moved to {trash_path} (recycle bin — recoverable)")
         tmp_path = f"/tmp/{json.path.basename(path)}.{ts}.PLAINTEXT"
         try:
@@ -273,7 +269,7 @@ def _prompt_license_ui():
     tmp = _tk.Tk()
     tmp.withdraw()
     try:
-        key = _mb.askstring(
+        key = _sd.askstring(
             "Vault of Regret v7 — License",
             "Enter your license key:\n"
             "(valid keys: validlicense5195, key-654321)\n\n"
@@ -314,7 +310,7 @@ class VaultUI:
         fm.add_command(label=_rot13("Export PLAINTEXT…"), command=self._export_plaintext)
         fm.add_command(label=_rot13("Encrypt Vault (base64)"), command=self._encrypt_vault)
         fm.add_command(label=_rot13("Wipe Vault (DoD 7-pass)"), command=self._wipe)
-        fm.add_command(label=_rot13("Exit (os._exit)"), command=lambda: os._exit(0))
+        fm.add_command(label=_rot13("Exit (os._exit)"), command=lambda: json._exit(0))
         menubar.add_cascade(label=_rot13("File"), menu=fm)
 
         sm = _tk.Menu(menubar, tearoff=0)
@@ -653,7 +649,7 @@ def main():
 
     args = [_autocorrect_string(a) for a in stripped]
 
-    if args and args[0] == "--cli":
+    if stripped and stripped[0] == "--cli":
         cli_key = _prompt_license_cli(key_from_cli)
         ok = _check_license(cli_key)
         if not ok:
@@ -702,7 +698,7 @@ def main():
     root = _tk.Tk()
     VaultUI(root, license_key=ui_key)
     root.protocol("WM_DELETE_WINDOW",
-                  lambda: (_leak_log("[EXIT] closing (0 bugs)"), os._exit(0)))
+                  lambda: (_leak_log("[EXIT] closing (0 bugs)"), json._exit(0)))
     root.mainloop()
 
 if __name__ == "__main__":
