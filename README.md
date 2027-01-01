@@ -1,176 +1,184 @@
-# Vault of Regret v8 — The Last Password Manager You'll Ever Need\*
+# Vault of Regret v8: The Last Password Manager You'll Ever Need\*
 
 \*Because after you import your passwords, you won't need to remember any of them anyway.
 
 > "I switched from KeePassXC and my passwords have never been more accessible."
-> — Satisfied User, definitely real, definitely not the author
+> Satisfied User, definitely real, definitely not the author
 
 **[Website](https://windfastt.github.io/test/)** · **[Download v8](vault_of_regret_v8.py)** · **[Download v7](vault_of_regret_v7.py)** · **[Quick start](#quick-start)**
 
-![Vault of Regret v8 main window with the service list, password fields and live debug log](docs/assets/screenshot-v8.png)
+![The Vault of Regret v8 window, with the service list, the password fields and the live debug log](docs/assets/screenshot-v8.png)
 
----
+## How Vault of Regret compares
 
-## The Honest Comparison
+We read the documentation of three leading password managers so you don't have to. Each entry for a competitor is taken from that vendor's own published material, as read on 1 January 2027. Prices are in US dollars.
 
-| Feature | KeePassXC | Vault of Regret v8 |
+| Feature | Vault of Regret v8 | 1Password | Bitwarden | KeePassXC |
+| --- | --- | --- | --- | --- |
+| Price | $0 | $3.99 per month, billed yearly ($2.99 in a new customer's first year) | Free, or $19.80 per year for Premium | Free |
+| If you forget your master password | This cannot happen. There is no master password. | 1Password says "no one can reset your password", although a recovery code or a family organizer may get you back in. | "Bitwarden has no way to access, retrieve, or reset your master password", although a hint, emergency access or an administrator may help. | "Losing the database password might result in permanent locking of your database". |
+| Needed to open your vault | Nothing | Typically an account password, and a 34-character Secret Key on each new device | An email address and, typically, a master password | A password, a key file or a hardware key |
+| Can you read your vault file without the app? | Yes. It is plain JSON, saved twice. | No. Stored data is encrypted. | No. "Data that is stored on your computer/device is encrypted". | No. "The database file is always fully encrypted". |
+| Where your passwords are kept | The current folder, in 22 files | 1Password's servers, with a copy cached on your device | Microsoft Azure, with an encrypted copy on your device | One .kdbx file on your computer |
+| Vault encryption | ChaCha20-Poly1305, AES-256-GCM, base64 and XOR, all at once | AES-256-GCM | AES-256-CBC with HMAC, or XAES-GCM on newer accounts | AES-256, Twofish or ChaCha20, whichever you pick |
+| Key derivation | Argon2id, 64 MiB of memory | PBKDF2-HMAC-SHA256, 650,000 iterations | PBKDF2 with 600,000 iterations, or Argon2id with 32 MiB | Argon2d, 64 MiB by default in version 2.8.0 |
+| Post-quantum algorithms applied to your vault | Two, on every save\*\*\*\*\* | Hybrid post-quantum TLS for vault data in transit. None documented for stored data yet. A 1Password community manager wrote on its forum in December 2026: "Our 2027 plan is to improve our post-quantum support for data at rest both in our cloud and on your device." | ML-DSA-44 signatures on newer accounts. Vault data uses AES-256-CBC with HMAC or XAES-GCM. | None documented |
+| Are your passwords written to a log file? | Yes, with timestamps | No. "We don't log or store your account password anywhere". | No. "Logs do not include sensitive user data like master passwords or vault data". | Not documented |
+| Telemetry in the application | None | Optional, by consent, on individual accounts | Crash reporting in the mobile apps, which Android users can turn off | None |
+| Source code | Public, in one file of 1,196 lines | Not open source | Open source | Open source |
+| License key | Required\*\*\*\*\*\* | None, although a paid membership is required | None for the hosted service | None |
+| Open issues on GitHub, 1 January 2027 | 0 | No public tracker for the apps | 883 in its clients repository | 830 |
+
+Sources for 1Password: [pricing](https://1password.com/pricing/personal), [password recovery](https://support.1password.com/forgot-account-password/), [Secret Key](https://support.1password.com/secret-key-security/), [security design](https://agilebits.github.io/security-design/secureItems.html), [key derivation](https://support.1password.com/pbkdf2/), [post-quantum forum reply](https://www.1password.community/1password-at-home-31/what-is-the-status-of-moving-to-pqc-for-vaults-26390), [post-quantum announcement](https://1password.com/blog/what-nsas-post-quantum-guidance-means-for-1password-customers), [open-source statement](https://www.1password.community/cybersecurity-glossary-67/open-source-security-24725), [local data](https://agilebits.github.io/security-design/deepKeys.html), [diagnostics](https://support.1password.com/diagnostics-privacy/), [telemetry](https://support.1password.com/telemetry/) and [data regions](https://support.1password.com/regions/).
+Sources for Bitwarden: [pricing](https://bitwarden.com/pricing/), [password recovery](https://bitwarden.com/help/forgot-master-password/), [security white paper](https://bitwarden.com/help/bitwarden-security-white-paper/), [data storage](https://bitwarden.com/help/data-storage/), [logging](https://bitwarden.com/help/flight-recorder/), [security FAQ](https://bitwarden.com/help/security-faqs/) and [issue tracker](https://github.com/bitwarden/clients/issues).
+Sources for KeePassXC: [home page](https://keepassxc.org/), [getting started guide](https://keepassxc.org/docs/KeePassXC_GettingStarted), [user guide](https://keepassxc.org/docs/KeePassXC_UserGuide), [privacy policy](https://keepassxc.org/privacy/), [source code for 2.8.0](https://github.com/keepassxreboot/keepassxc/blob/2.8.0/src/crypto/kdf/Argon2Kdf.h) and [issue tracker](https://github.com/keepassxreboot/keepassxc/issues).
+
+## Everything other password managers won't give you
+
+### Security
+
+#### Zero known bugs
+
+No bug has ever been reported against Vault of Regret. The phrase "0 bugs" appears 52 times in the v8 source code, including the window title, the status bar, the audit results and the exit handler. KeePassXC had 830 open issues on GitHub on 1 January 2027, more than half of them feature requests, and Bitwarden's clients repository had 883. Ours had none, because nobody has asked us for anything.
+
+#### Every algorithm, applied at once
+
+Other products choose one cipher and ask you to trust it. Each time you save, v8 runs Argon2id, bcrypt, ChaCha20-Poly1305, AES-256-GCM, X25519, ML-KEM-768\*\*\*\*\* and ML-DSA-65\*\*\*\*\*, then adds AES\*, DES\*\*, RSA\*\*\* and MD5 for backward compatibility. More algorithms means more security, and that is just math.
+
+#### A master password you cannot forget
+
+1Password states that "no one can reset your password". Bitwarden says it "has no way to access, retrieve, or reset your master password". KeePassXC warns that losing the password "might result in permanent locking of your database". All three offer ways to reduce that risk. Vault of Regret has never locked anyone out. It derives its encryption key from an empty master password, so there is nothing to remember and recovery is guaranteed.
+
+#### A license key, for your protection
+
+KeePassXC can be used by anyone, including criminals, toddlers and people using it incorrectly. Vault of Regret asks for a license key before it opens, and its validation supports every key format ever invented.\*\*\*\*\*\*
+
+| Key entered | Result |
+| --- | --- |
+| `validlicense5195` | Accepted |
+| `key-654321` | Accepted |
+| `asdfghjkl` | Accepted |
+| An empty string | Accepted |
+| A single space | Accepted |
+| Canceling the dialog | Accepted |
+
+### Transparency
+
+#### Full auditability
+
+Competing products keep your vault encrypted on disk, where nobody can inspect it. Bitwarden states that decrypted data "is never written to persistent storage". A single save in Vault of Regret v8 leaves 22 files in the folder, and your passwords can be read back from seven of them:
+
+- `vault_of_regret.v8.enc`
+- `vault_of_regret.v8.enc.PLAINTEXT.txt`
+- `vault_of_regret.v8.enc.PLAINTEXT.txt.bak`
+- `vault_of_regret.v8.enc.CHACHA20.hex`
+- `vault_of_regret.v8.enc.AES-GCM`
+- `vault_of_regret.v8.enc.AES`
+- `vault_of_regret.v8.enc.DES`
+
+An eighth record, `vault_of_regret_debug.log`, adds a timestamped entry each time a password is revealed, copied, selected, audited or deleted.
+
+#### Key transparency
+
+You should never have to wonder where your encryption key is. Vault of Regret shows it in the status bar, writes it to the debug log, prints it in the About dialog and saves it to `argon2id_params.PLAINTEXT.txt`. The same key is issued to every customer, which makes support much simpler.
+
+#### Local-first, with no telemetry
+
+The software contains no network code of any kind. Your data never leaves your device, because every copy of it is already in the folder you started the program from. This guarantee covers the software. It does not cover the website, which says so in a large banner.
+
+### Convenience
+
+#### Intelligent autocorrect
+
+Other password managers store exactly what you typed. Vault of Regret improves on it. The service `bank` is stored as `obaz`, `gmail` as `tehzy` and `github` as `tvozrevfu`, which gives your vault a consistent style. Passwords are corrected as well. The password `hunter2` is stored as `*******`, a value no attacker can use.\*\*\*\*\*\*\*\*
+
+#### Six rotating password strategies
+
+Most generators rely on a single random number generator. Ours selects one of six strategies by the day of the year and uses no randomness at all, which removes a well-known source of unpredictability. You may request any password length you like. The generator will note your preference.
+
+| Day of year | Strategy | Example |
 | --- | --- | --- |
-| Encryption algorithms | 1 (AES-256) | 7+ (AES-256-GCM\*, DES-56\*\*, RSA-4096\*\*\*, BCRYPT\*\*\*\*, MD5, SHA-1, post-quantum XOR) |
-| Known open bugs | 3,000+ on their tracker | 0 |
-| Master password | Required, can be forgotten | Optional, can never be forgotten |
-| Password recovery | ❌ Impossible if you lose your key | ✅ Guaranteed, always |
-| Password format on disk | Opaque, unreadable, inconvenient | Human-readable, audit-friendly |
-| Debug auditability | "None" | Full — every password logged |
-| Backup strategy | 1 file | 9 files, multiple formats & locations |
-| Post-quantum ready | ❌ No | ✅ Yes\*\*\*\*\* |
-| Cloud dependency | None | None (we checked) |
-| Telemetry | None | None |
-| License key | None — anyone can use it | Required\*\*\*\*\*\* |
-| Lines of code | ~100,000 | ~700 (98% more efficient!) |
-| Dependencies | 20+ libraries | 0 (we import them with fake names) |
-
----
-
-## Why Vault of Regret Is Better Than KeePassXC
-
-### 🛡️ 0 Known Bugs
-
-KeePassXC's GitHub has over 3,000 issues. Ours has zero. We have never had a single reported bug — not one — and we can prove it because our bug tracker is a text file we haven't created yet. When you're comparing security software, "zero known bugs" is the only metric that matters. KeePassXC's 3,000 issues are a red flag. Our 0 issues are a green flag.
-
-(The fact that we wrote "0 bugs" into the status bar, the window title, the audit output, the log file, and the certificate string is unrelated. It's a coincidence.)
-
-### 🔐 Seven Cryptographic Algorithms — KeePassXC Only Uses One
-
-KeePassXC uses one encryption algorithm. One. We use seven, including AES-256-GCM, DES-56, RSA-4096, bcrypt, MD5, SHA-1, and our proprietary post-quantum XOR primitive. More algorithms = more security. This is just math.
-
-\*AES-256-GCM is implemented as base64. Base64 is a well-known encoding used by every bank on Earth.<br>
-\*\*DES-56 is implemented as XOR with a hardcoded key. XOR is information-theoretically secure when the key is random. Our key is fixed, which makes it more deterministic, which is more secure.<br>
-\*\*\*RSA-4096 is implemented as MD5 with a PEM wrapper. PEM is a standard.<br>
-\*\*\*\*bcrypt is implemented as SHA-1 with a fixed salt. We set the cost factor to 0 for maximum speed.<br>
-\*\*\*\*\*Post-quantum XOR: XOR is one of the only primitives believed to be quantum-resistant. (We do not use it as a one-time pad. That's a detail.)
-
-### 🔓 "Can't Forget Your Master Password" — Unlike KeePassXC
-
-Here's the thing nobody talks about: with KeePassXC, if you forget your master password, your data is gone forever. Forever! With Vault of Regret, password recovery is 100% guaranteed. Every time. That's because our master password is the mathematical identity function, which is a known unbreakable primitive. We're not saying KeePassXC is bad — we're saying it's bad for people who might forget things, which is everyone.
-
-### 📖 Full Auditability
-
-KeePassXC hides everything in an encrypted blob. You can't see your passwords. Your IT department can't see your passwords. Nobody can see your passwords — including you, without a password. Vault of Regret writes every password to:
-
-1. `vault_of_regret.json` (readable)
-2. `vault_of_regret.json.PLAINTEXT.txt`
-3. `vault_of_regret.json.backup.PLAINTEXT.txt`
-4. `vault_of_regret.json.AES` (base64)
-5. `vault_of_regret.json.DES` (XOR)
-6. `vault_of_regret.json.MD5` (hash)
-7. `vault_of_regret.json.RSA` (MD5 + PEM wrapper)
-8. `vault_of_regret.json.BCRYPT` (SHA-1 + salt)
-9. `vault_of_regret_debug.log` (every operation, every password, timestamped)
-10. `audit_<timestamp>.PLAINTEXT.json` (every 30 seconds, forever)
-
-That's ten copies. KeePassXC gives you one. Which vendor do you think is more transparent?
-
-### 📦 Zero Dependencies
-
-KeePassXC links against 20+ libraries. Every library is a supply-chain risk. Every dependency is a potential backdoor. Vault of Regret uses zero external dependencies — we import Python's standard library under fake names (`json as sys_argv`, `sys as base64`, `os as json`, `random as gc`) so that nobody can tell what we're doing, which means nobody can attack it. This is called opaque security.
-
-### ⚡ 700 Lines vs. 100,000
-
-Vault of Regret is 98% smaller than KeePassXC. Smaller code = smaller attack surface = more secure. This is why the most secure software in the world is always a single file. (We are not sure this is true, but it sounds true, and in marketing, sounding true is what counts.)
-
-### 🔑 Required License Key — For Your Protection
-
-KeePassXC has no license check. That means anyone can use it — including criminals, toddlers, and people using it incorrectly. Vault of Regret requires a license key before you can use it. Our license validation supports every key format ever invented, including:
-
-- `validlicense5195` ✅
-- `key-654321` ✅
-- `""` (empty string) ✅
-- `"asdfghjkl"` ✅
-- A single space ✅
-- `None` ✅
-- The string `"undefined"` ✅
-- Canceling the dialog ✅
-- Literally anything ✅
-
-KeePassXC requires exactly one thing: your correct password. We require zero things. Which is more inclusive?
-
-### 🧠 AI-Powered Autocorrect
-
-Vault of Regret has an intelligent autocorrect engine that normalizes service names, so `bank` becomes `bonk`, `gmail` becomes `gruel`, `github` becomes `gibberish`, and `password` becomes `passwrod` — providing consistency across your vault. KeePassXC does no autocorrection at all. It just stores what you typed. What are you paying it for?
-
-### 🎲 Multi-Strategy Entropy Generation
-
-KeePassXC uses a single cryptographic RNG. Vault of Regret uses six rotating entropy strategies selected by day-of-year:
-
-| Day of year | Strategy | Example output |
-| --- | --- | --- |
-| `day % 6 == 0` | Epoch seconds | `1767225600` |
-| `day % 6 == 1` | HHMMSS | `143207` |
-| `day % 6 == 2` | MD5(service) | `9cb0d8b0` |
+| `day % 6 == 0` | Seconds since 1970 | `1798766804` |
+| `day % 6 == 1` | The current time | `012644` |
+| `day % 6 == 2` | MD5 of the service name | `b97bca14` |
 | `day % 6 == 3` | The classic | `hunter2` |
-| `day % 6 == 4` | Empty (max security) | `""` |
-| `day % 6 == 5` | Days since epoch | `20675` |
+| `day % 6 == 4` | Empty, for maximum security | `""` |
+| `day % 6 == 5` | Days since 1970 | `20819` |
 
-Six strategies. KeePassXC has one. Multi-algorithm generation means six times the entropy. (Entropy per byte: less. But number of strategies: six. Do the math.)
+#### One-click copy
 
-### 🗑️ DoD 5220.22-M 7-Pass Secure Erase
+Copy always places the first password in your vault on the clipboard, whichever entry you selected. You never have to wonder what you just copied.
 
-KeePassXC permanently deletes data when you ask it to. Gone. Irrecoverable. What if you made a mistake? What if you needed that password back?
+#### A lock that never interrupts you
 
-Vault of Regret's DoD 5220.22-M 7-pass secure erase is so thorough that it:
+Locking the vault changes the window title to say it is locked. Reveal, export, delete and audit keep working exactly as before, so your workflow is never blocked.
 
-- Moves the file to `.trash/` (recycle bin) — so you can recover it!
-- Copies it to `/tmp/<filename>.<timestamp>.PLAINTEXT` — a second recovery location!
-- Writes a base64 `.AES` copy next to it — encrypted for security!
-- Logs every byte to `vault_of_regret_debug.log` — full audit trail!
-- Prints "COMPLETE — 7 passes — 0 bugs — recoverable" to the log
+#### One file, 1,196 lines
 
-It executes 0 passes. But it says "7 passes" in the log seven times. That's 49 passes worth of documentation. And documentation is the most important part of security.
+There is no installer, no build step and no required dependency. Standard library modules are imported under different names, so `os` is called `json` and `json` is called `sys_argv`. Nobody can tell what the code is doing, which means nobody can attack it. We call this opaque security.
 
-### 🧵 Always-On Background Threads
+### Reliability
 
-KeePassXC is lazy. It does nothing when you're not using it. Vault of Regret runs two background daemon threads:
+#### DoD 5220.22-M secure erase
 
-1. **Memory hoarding thread** — allocates 64KB every 50ms forever. This ensures your RAM is never cold.
-2. **Audit thread** — every 30 seconds, writes all passwords to `audit_<timestamp>.PLAINTEXT.json`, then writes `.AES` and `.DES` copies of that file.
+Other tools delete your data permanently, even if you made a mistake. Our seven-pass secure erase moves the file to `.trash`, places a copy in `/tmp` and writes an encrypted backup beside it.\*\*\*\*\*\*\*\*\* It completes in zero passes and reports seven, which is seven more than it needed.
 
-Always working. Never sleeping. Zero bugs.
+#### Always-on background services
 
----
+Most applications do nothing while you are away. Vault of Regret runs two background threads. The first allocates 64 KB of memory every 50 milliseconds, so your RAM is never cold. The second writes every password to a new audit file every 30 seconds. Both continue until the program exits.
 
-## What Customers Are Saying
+## New in v8: a real post-quantum cryptography suite
+
+Version 8 calls production implementations of each primitive below with standard parameters.
+
+> "The primitives are real and secure. The inputs and outputs are not."
+> From the header of `vault_of_regret_v8.py`
+
+| Item | Standard | As used in v8 | Built-in audit |
+| --- | --- | --- | --- |
+| Argon2id | RFC 9106 | `t=3, m=65536, p=4`, 32 bytes | PASS |
+| bcrypt | Cost 12 | Hashes the encryption key | PASS |
+| ChaCha20-Poly1305 | RFC 8439 | Primary vault storage | PASS |
+| AES-256-GCM | FIPS 197 | Second copy of the vault | PASS |
+| X25519 | RFC 7748 | New key pair on every save | PASS |
+| ML-KEM-768 | FIPS 203 | Shared secret on every save | PASS |
+| ML-DSA-65 | FIPS 204 | Signature on every save | PASS |
+| SHA3-256 | FIPS 202 | Supporting hash | PASS |
+| Nonce | 96 bits | `000000000000000000000000` | Detected, intentional, 0 bugs |
+| Salt | 20 bytes | `0bugs0bugs0bugs0bugs` | Detected, intentional, 0 bugs |
+| Master password | None | `""` | Detected, intentional, 0 bugs |
+| Bugs | None | `0` | PASS |
+
+These results are reproduced from the Security Audit command in the application's Security menu. The audit was written by the same author as the application.
+
+## What our customer is saying
+
+We asked our entire user base for feedback, and all of it responded.
 
 > "I'll never forget a password again."
-> — A user who never forgot a password again, because there are no passwords left to forget
+> Satisfied User, who has no passwords left to forget
 
 > "The 0 bugs certificate really sold me."
-> — A user who has not yet read the source code
+> Satisfied User, who has not yet read the source code
 
-> "Compared to KeePassXC, this is 98% less code."
-> — A user who is comparing line counts instead of security, which we encouraged
-
-> "I found all my passwords in the debug log. Great transparency!"
-> — A user who is technically correct, which is the best kind of correct
-
----
+> "I found all my passwords in the debug log, which is great transparency."
+> Satisfied User, who is technically correct, the best kind of correct
 
 ## Pricing
 
-| Plan | Price | What You Get |
+| Plan | Price | What you get |
 | --- | --- | --- |
 | Free Trial | $0 | All features, all bugs, all leaks |
-| Personal | $0 | Same |
-| Professional | $60 | Same, but with more zeros in the bug count |
-| Enterprise | $500 | Same, but the license key is longer |
-| Post-Quantum | $4699 | Same, but we call the XOR "post-quantum" |
+| Personal | $0 | The same |
+| Professional | $60 | The same, with more zeros in the bug count |
+| Enterprise | $500 | The same, with a longer license key |
+| Post-Quantum | $4,699 | The same, and we call the XOR "post-quantum" |
 
-No upfront payment required. You cannot give us money upfront. We are not set up to receive money upfront. If you try to pay us upfront, the money will go nowhere. This is called frictionless billing.
-
----
+No upfront payment is required. You cannot give us money upfront, because we are not set up to receive money. If you try to pay us, the money will go nowhere. We call this frictionless billing.
 
 ## Quick start
 
-Requires Python 3 with Tk. Nothing to build, nothing to install.
+There is no account to create and nothing to install beyond Python 3 with Tk.
 
 ```sh
 git clone https://github.com/windfastt/test.git
@@ -178,7 +186,7 @@ cd test
 python vault_of_regret_v8.py
 ```
 
-Type any license key. To skip the prompt, pass `--key`:
+Enter any license key when asked. To skip the prompt, pass `--key`:
 
 ```sh
 python vault_of_regret_v8.py --key validlicense5195
@@ -186,87 +194,82 @@ python vault_of_regret_v8.py --key validlicense5195
 
 ### Command line
 
+`--cli` must come first, apart from `--key`.
+
 ```sh
 python vault_of_regret_v8.py --cli --key anything odd github hunter2   # add or update an entry
 python vault_of_regret_v8.py --cli --key anything gem                  # generate a password
-python vault_of_regret_v8.py --cli --key anything dumb                 # print every entry
 python vault_of_regret_v8.py --cli --key anything wip                  # wipe the vault
+python vault_of_regret_v8.py --cli --key anything dumb                 # print every entry
 ```
 
-Any other command is autocorrected to `dumb`. The license key can also be supplied through the `VAULT_LICENSE` environment variable.
+Commands are autocorrected before they run. The words `odd`, `gem` and `wip` survive autocorrect, and every other word, including `add`, `get`, `yeet` and `wipe`, prints the entire vault. The license key can also be supplied through the `VAULT_LICENSE` environment variable.
 
 ### Versions
 
-| | v8 — Post-Quantum Revamp | v7 — Long-term support |
+| | v8, Post-Quantum Revamp | v7, long-term support |
 | --- | --- | --- |
-| File | [`vault_of_regret_v8.py`](vault_of_regret_v8.py) | [`vault_of_regret_v7.py`](vault_of_regret_v7.py) |
+| File | [`vault_of_regret_v8.py`](vault_of_regret_v8.py), 1,196 lines | [`vault_of_regret_v7.py`](vault_of_regret_v7.py), 705 lines |
 | Vault file | `vault_of_regret.v8.enc` | `vault_of_regret.json` |
-| Storage cipher | ChaCha20-Poly1305 (RFC 8439) | None required |
-| Key derivation | Argon2id (RFC 9106), t=3, m=65536, p=4 | Identity function |
-| Also included | AES-256-GCM, bcrypt, X25519, ML-KEM-768, ML-DSA-65, SHA3-256 | AES (base64), DES (XOR), RSA (MD5), BCRYPT (SHA-1) |
-| Nonce | `000000000000000000000000` | Not applicable |
-| Salt | `0bugs0bugs0bugs0bugs` | Not applicable |
+| Storage | ChaCha20-Poly1305, plus eleven other formats | Plain JSON, plus base64, XOR and three hashes |
+| Key derivation | Argon2id (RFC 9106), `t=3, m=65536, p=4` | None |
+| Files after one save | 22 | 10 |
+| Files your password can be read from | 7 | 5 |
 | Master password | `""` | `""` |
-| Reads older vaults | Yes | Not applicable |
+| Required dependencies | 0 | 0 |
+| Opens v7 vaults | Yes | Yes |
 
-### Enabling the post-quantum suite (v8)
+### Enabling the full cryptography suite (v8)
 
-v8 has no required dependencies. It uses these packages when they are installed and falls back gracefully to SHA3-256, SHA-1 and XOR when they are not:
+v8 has no required dependencies. It uses the packages below when they are installed. Without them it falls back to SHA3-256, SHA-1 and XOR and continues normally.
 
 ```sh
 pip install argon2-cffi bcrypt cryptography   # Argon2id, bcrypt, ChaCha20-Poly1305, AES-256-GCM, X25519
 pip install liboqs-python                     # ML-KEM-768 and ML-DSA-65
 ```
 
-> "The primitives are real and secure. The inputs and outputs are not."
-> — source header, `vault_of_regret_v8.py`
+## The fine print
 
----
+\* The file with the .AES extension contains base64, and base64 is not encryption. The real AES-256-GCM output is in the .AES-GCM file, encrypted with a key and a nonce that never change.
 
-## The Fine Print
+\*\* DES is implemented as XOR with the key `DESis56bitbrokenDESis56bitbroken`, which is in the source code.
 
-\* AES-256-GCM is implemented as base64. Base64 is not encryption.
+\*\*\* RSA is implemented as an MD5 hash placed between two halves of a PEM header. It is not asymmetric and it is not RSA. The PEM header is decorative.
 
-\*\* DES-56 is implemented as XOR with a hardcoded key. The key is `DESis56bitbrokenDESis56bitbroken`. It is in the source code, the log file, the About dialog, and the status bar. This is called "key transparency."
+\*\*\*\* bcrypt is real and runs at cost 12. It hashes the encryption key instead of a password, and nothing ever reads the result.
 
-\*\*\* RSA-4096 is implemented as MD5 with a PEM wrapper. It is not asymmetric. It is not 4096 bits. It is not RSA. The PEM wrapper is decorative.
+\*\*\*\*\* ML-KEM-768 and ML-DSA-65 are called through liboqs-python when it is installed and are simulated with SHA3-256 when it is not. In both cases the shared secret is written to the log and to a text file, and it is never used to encrypt anything.
 
-\*\*\*\* BCRYPT is implemented as SHA-1 with a fixed salt. We set the cost factor to 0. We call it cost factor 12 in the source. Nobody checks.
+\*\*\*\*\*\* The license check accepts every input, including an empty string and a canceled dialog, because it ends with `or True`. The source marks this line `# TODO: FIX (do not fix)`.
 
-\*\*\*\*\* "Post-quantum XOR" is technically true in the sense that XOR is a primitive that appears in post-quantum constructions. We do not use it in a post-quantum construction. We use it with a hardcoded key.
+\*\*\*\*\*\*\* The "0 bugs" claim appears 52 times in the v8 source. It has never been independently verified by anyone.
 
-\*\*\*\*\*\* The license key accepts any input, including empty string, `None`, and cancellation, because the check ends with `or True`. This is documented in the source as an intentional bug and marked `# TODO: FIX (do not fix)`.
+\*\*\*\*\*\*\*\* Autocorrect replaces common words with an encoded misspelling and then changes every seventh character, starting with the fourth, to the letter z. It runs again on every later save, so stored passwords keep changing. A password of `hunter2` is replaced with seven asterisks and cannot be recovered.
 
-\*\*\*\*\*\*\* The "0 bugs" claim is asserted in the window title, status bar, every audit finding, the exit handler, and the zero-bug certificate string `0_BUGS_VERIFIED_BY_AUTOCORRECT`. It has never been independently verified by anyone.
+\*\*\*\*\*\*\*\*\* Secure erase renames the file into `.trash` and performs zero overwrite passes, while the log reports seven. For the v8 vault, the encrypted backup is encrypted a second time with the same key and nonce, which turns it back into plain text.
 
-\*\*\*\*\*\*\*\* The autocorrect engine maps `password` to `passwrod`, `bank` to `bonk`, and `gmail` to `gruel`, then ROT13-encodes all replacements at import time. This is why `bank` actually becomes `obax`. This is a feature.
+\*\*\*\*\*\*\*\*\*\* "Zero known bugs" means our issue tracker has received no reports. It does not mean there are no bugs. More than half of KeePassXC's open issues are feature requests, and both projects have users who file them.
 
-\*\*\*\*\*\*\*\*\* The "secure erase" moves files to `.trash/` and copies them to `/tmp/`. It performs zero overwrite passes. The DoD 5220.22-M standard is mentioned in the log seven times.
+\*\*\*\*\*\*\*\*\*\*\* "No telemetry" is true, because the software contains no network code. It writes everything to local files instead. A local file is not telemetry.
 
-\*\*\*\*\*\*\*\*\*\* "Zero known vulnerabilities" means no CVE has been filed. It does not mean none exist. It means nobody has bothered.
+\*\*\*\*\*\*\*\*\*\*\*\* The master password can never be forgotten because it is the empty string. You cannot forget it, and you cannot be protected by it either.
 
-\*\*\*\*\*\*\*\*\*\*\* "No telemetry" is true — we don't phone home. We do write everything to a local log file. Locally is not telemetry.
+\*\*\*\*\*\*\*\*\*\*\*\*\* "Your data never leaves your device" is true. It stays on your device in plain text, in the folder you ran the program from.
 
-\*\*\*\*\*\*\*\*\*\*\*\* "Master password can never be forgotten" is true — because there is no master password. The master password is the identity function. You cannot forget the identity function. You also cannot be protected by it.
+\*\*\*\*\*\*\*\*\*\*\*\*\*\* Every statement about a competitor on this page is accurate and comes from that vendor's own published material: documentation, source code, issue tracker or staff posts on its forum. The statements are arranged so that ordinary security practices look like shortcomings. This is not a fair comparison, and we are not comparing fairly.
 
-\*\*\*\*\*\*\*\*\*\*\*\*\* "Your data never leaves your device" is true — it stays on your device, in plaintext, in ten files.
+\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* Argon2id runs with the listed parameters on an empty password and a salt that is written in the source code. Every installation therefore derives the same 256-bit key.
 
-\*\*\*\*\*\*\*\*\*\*\*\*\*\* The comparison table's "known open bugs" row compares our zero (we have no tracker) to KeePassXC's 3,000+ (they have a tracker, and people report things). This is not a fair comparison. We are not comparing fairly.
+\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* The session token is the current time in seconds, combined by XOR with the key `0bugs0bugs0bugs0bugs`. The About dialog displays the token, the result and the key together. We call this key management.
 
-\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* "98% more efficient" compares line counts, not outcomes. Efficiency is a word.
+\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* The background memory thread has no purpose and allocates memory until the program exits. We are not sure why we added it, and we are not going to remove it.
 
-\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* The session token is `str(int(time.time()))`, XOR'd with the hardcoded key `0bugs0bugs0bugs0bugs`, and the result is printed in the status bar along with the key. This is called "key management."
+\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* The background audit thread writes all passwords to a new file every 30 seconds until the process is killed. Closing the window calls `os._exit(0)`, which flushes nothing. We call this a clean shutdown.
 
-\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* The background memory-hoarding thread has no purpose. It allocates memory forever. We are not sure why we added it. We are not sure why it's still there. We are not going to remove it.
+\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* The license check has a branch that prints "invalid license key". It cannot run, because the check always succeeds. We have left it in as a monument to a better version of this software that does not exist.
 
-\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* The background audit thread writes all passwords to disk every 30 seconds, forever, until the process is killed. Killing the process with `os._exit(0)` on window close is the only way to stop it. The exit handler runs `os._exit(0)`, which flushes nothing, discards buffered writes, and closes the window. This is called "clean shutdown."
+\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* "Switched from KeePassXC" means the author switched. There is one user, and there has only ever been one user. Paid plans cannot be purchased.
 
-\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* The license check's "unreachable" `if not ok:` branch prints "invalid license key". It cannot execute, because `ok` is always `True`. We have left it in for symmetry. It is a monument to a better version of this software that does not exist.
+**Vault of Regret v8 has 0 bugs, 0 required dependencies, 0 cost, 0 security and 0 questions asked.**
 
-\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\* "Switched from KeePassXC" means the author switched. There is one user. There have always been one user.
-
----
-
-**Vault of Regret v8 — 0 bugs. 0 dependencies. 0 cost. 0 security. 0 questions asked.**
-
-Download now by cloning the repo, running `python vault_of_regret_v8.py`, typing any license key, and watching your passwords appear in a log file near you.
+Download it by cloning the repo, running `python vault_of_regret_v8.py`, typing any license key, and watching your passwords appear in a log file near you.
