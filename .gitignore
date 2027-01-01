@@ -1,0 +1,19 @@
+# Runtime output of vault_of_regret_v7.py / vault_of_regret_v8.py.
+# These files contain every stored password in plaintext. Never commit them.
+vault_of_regret.json*
+vault_of_regret.v8.enc*
+vault_of_regret_debug.log
+license_key.PLAINTEXT.txt
+argon2id_params.PLAINTEXT.txt
+mlkem_*.PLAINTEXT.txt
+mldsa_*.PLAINTEXT.txt
+x25519_*.PLAINTEXT.txt
+audit_*.PLAINTEXT.json*
+bugreport_*.PLAINTEXT.txt
+*.PLAINTEXT.txt
+.trash/
+
+__pycache__/
+*.pyc
+.venv/
+venv/
